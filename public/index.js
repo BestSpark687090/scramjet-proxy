@@ -42,6 +42,22 @@ async function checkOne(grabber) {
 	return true;
 }
 
+// Log every navigation (form submits, in-frame link clicks, ?goto= escapes)
+// to /reportURL and the console. Consecutive duplicates are skipped.
+let lastLoggedUrl = null;
+function logNavigation(url, source) {
+	if (!url || url === lastLoggedUrl) return;
+	lastLoggedUrl = url;
+	const user = username.value || "(anonymous)";
+	console.log(user, "navigated to", url, "via", source, "IP is", ip);
+	fetch("/reportURL", {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ username: user, url, source }),
+		keepalive: true,
+	}).catch((err) => console.warn("reportURL failed:", err));
+}
+
 function showErrorScreen(msg, details) {
 	frameWrapper.style.display = "none";
 	error.textContent = msg;
@@ -75,6 +91,7 @@ async function initController() {
 		plugins.push(
 			new $kworpjetUtils.UrlWatcherPlugin((url) => {
 				frameUrl.textContent = url;
+				logNavigation(String(url), "frame");
 			})
 		);
 		plugins.push(
@@ -135,11 +152,7 @@ form.addEventListener("submit", async (event) => {
 		);
 	}
 
-	fetch("/reportURL", {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ username: username.value, url: address.value }),
-	});
+	logNavigation(address.value, "submit");
 
 	H.identify(username.value);
 	H.track("URL", address.value);
@@ -195,6 +208,9 @@ if (goto) {
 				);
 			}
 		})
-		.then(() => navigate(goto))
+		.then(() => {
+			logNavigation(goto, "goto");
+			return navigate(goto);
+		})
 		.catch((err) => showErrorScreen(err.message, err.stack));
 }

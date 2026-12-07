@@ -50,7 +50,9 @@ let _CONFIG = {
 		"escort",
 		"callgirl",
 		"18+",
+		"rule34",
 		"18=",
 		"ai roleplay",
+		"fucks",
 	],
 };

@@ -54,5 +54,6 @@ let _CONFIG = {
 		"18=",
 		"ai roleplay",
 		"fucks",
+		"hntai",
 	],
 };

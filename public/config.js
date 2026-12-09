@@ -65,6 +65,7 @@ let _CONFIG = {
 		"sexy",
 		"cock",
 		"cums",
-		"e621"
+		"e621",
+		"asian baddies x pics"
 	],
 };

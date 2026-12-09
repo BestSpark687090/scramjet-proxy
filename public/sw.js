@@ -8,9 +8,12 @@ self.addEventListener("activate", (event) => {
 });
 
 function isBlocked(host, fullUrl) {
-	return blockedKeywords.some(
-		(keyword) => host.includes(keyword) || fullUrl.includes(keyword)
-	);
+	host = host.toLowerCase();
+	fullUrl = fullUrl.toLowerCase();
+	return blockedKeywords.some((keyword) => {
+		keyword = keyword.toLowerCase();
+		return host.includes(keyword) || fullUrl.includes(keyword);
+	});
 }
 
 async function handleRequest(event) {

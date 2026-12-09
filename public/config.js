@@ -64,6 +64,7 @@ let _CONFIG = {
 		"pussy",
 		"sexy",
 		"cock",
-		"cums"
+		"cums",
+		"e621"
 	],
 };

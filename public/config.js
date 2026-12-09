@@ -57,7 +57,6 @@ let _CONFIG = {
 		"hntai",
 		"xfree",
 		"tits",
-		"pon",
 		"w4nkr",
 		"melonstube",
 		"bikni",

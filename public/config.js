@@ -55,5 +55,15 @@ let _CONFIG = {
 		"ai roleplay",
 		"fucks",
 		"hntai",
+		"xfree",
+		"tits",
+		"pon",
+		"w4nkr",
+		"melonstube",
+		"bikni",
+		"pussy",
+		"sexy",
+		"cock",
+		"cums"
 	],
 };

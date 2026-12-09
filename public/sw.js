@@ -11,7 +11,7 @@ function isBlocked(host, fullUrl) {
 	host = host.toLowerCase();
 	fullUrl = fullUrl.toLowerCase();
 	return blockedKeywords.some((keyword) => {
-		keyword = keyword.toLowerCase();
+		keyword = keyword.toLowerCase().replaceAll("+"," ").replaceAll("%20"," ");
 		return host.includes(keyword) || fullUrl.includes(keyword);
 	});
 }

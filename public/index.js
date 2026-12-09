@@ -9,6 +9,32 @@ const error = document.getElementById("sj-error");
 const errorCode = document.getElementById("sj-error-code");
 const username = document.getElementById("username");
 
+// Remember the username so ?goto= tabs and return visits are attributed.
+const USERNAME_KEY = "username";
+if (!username.value) username.value = localStorage.getItem(USERNAME_KEY) || "";
+function saveUsername() {
+	if (username.value) localStorage.setItem(USERNAME_KEY, username.value);
+}
+
+function newTab() {
+	if (username.value == "") {
+		alert("Must enter a username, sorry!");
+		return;
+	}
+	if (address.value == "") {
+		alert(
+			"Please type your search/URL into the space below the username field."
+		);
+		return;
+	}
+	saveUsername();
+	const url = search(address.value, searchEngine.value);
+	window.open(
+		`${location.pathname}?goto=${encodeURIComponent(url)}`,
+		"_blank"
+	);
+}
+
 let controller = null;
 let frame = null;
 
@@ -132,6 +158,7 @@ form.addEventListener("submit", async (event) => {
 		);
 		return;
 	}
+	saveUsername();
 
 	const url = search(address.value, searchEngine.value);
 
@@ -198,6 +225,10 @@ const goto = new URL(location.href).searchParams.get("goto");
 if (goto) {
 	history.replaceState(null, "", location.pathname);
 	address.value = goto;
+	if (!username.value) username.value = prompt("Enter your username:") || "";
+}
+if (goto && username.value) {
+	saveUsername();
 	registerSW()
 		.then(() => {
 			if (!navigator.serviceWorker.controller) {

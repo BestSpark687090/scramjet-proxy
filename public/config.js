@@ -65,6 +65,13 @@ let _CONFIG = {
 		"cock",
 		"cums",
 		"e621",
-		"asian baddies x pics"
+		"asian baddies x pics",
+		"xfree.com",
+		"kingcomix.com",
+		"latexandnylon.com",
+		"faphouse.com",
+		"noodlemagazine.com",
+		"hornyleak.tv",
+		"p0rn",
 	],
 };

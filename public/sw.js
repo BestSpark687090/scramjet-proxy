@@ -12,7 +12,7 @@ self.addEventListener("activate", (event) => {
 // by chance (e.g. "AxXX" -> "xxx"), so they are left out of the check.
 function isOpaqueToken(value) {
 	return (
-		/^[A-Za-z0-9_\-:.]{16,}$/.test(value) &&
+		/^[A-Za-z0-9_\-:.+/=]{16,}$/.test(value) &&
 		/[a-z]/.test(value) &&
 		/[A-Z]/.test(value) &&
 		/[0-9]/.test(value)
@@ -37,7 +37,11 @@ function findBlockedKeyword(url) {
 	for (const value of url.searchParams.values()) {
 		if (!isOpaqueToken(value)) parts.push(value);
 	}
-	if (url.hash) parts.push(safeDecode(url.hash));
+	// The hash is often key=value pairs too (Google puts base64 blobs there).
+	for (const pair of url.hash.slice(1).split("&")) {
+		const value = safeDecode(pair.slice(pair.indexOf("=") + 1));
+		if (value && !isOpaqueToken(value)) parts.push(value);
+	}
 	const haystack = normalize(parts.join(" "));
 	return (
 		blockedKeywords.find((keyword) => haystack.includes(normalize(keyword))) ||

@@ -7,13 +7,42 @@ self.addEventListener("activate", (event) => {
 	event.waitUntil(clients.claim());
 });
 
-function isBlocked(host, fullUrl) {
-	host = host.toLowerCase().replaceAll("+"," ").replaceAll("%20"," ");
-	fullUrl = fullUrl.toLowerCase().replaceAll("+"," ").replaceAll("%20"," ");
-	return blockedKeywords.some((keyword) => {
-		keyword = keyword.toLowerCase();
-		return host.includes(keyword) || fullUrl.includes(keyword);
-	});
+// Opaque tracking tokens (Google's ved/fbs/sxsrf, etc.): long, no spaces,
+// mixed upper/lower case and digits. Lowercased, they can contain keywords
+// by chance (e.g. "AxXX" -> "xxx"), so they are left out of the check.
+function isOpaqueToken(value) {
+	return (
+		/^[A-Za-z0-9_\-:.]{16,}$/.test(value) &&
+		/[a-z]/.test(value) &&
+		/[A-Z]/.test(value) &&
+		/[0-9]/.test(value)
+	);
+}
+
+function safeDecode(text) {
+	try {
+		return decodeURIComponent(text);
+	} catch {
+		return text;
+	}
+}
+
+function normalize(text) {
+	return text.toLowerCase().replaceAll("+", " ").replaceAll("%20", " ");
+}
+
+// Returns the first keyword that matches, or null.
+function findBlockedKeyword(url) {
+	const parts = [url.hostname, safeDecode(url.pathname)];
+	for (const value of url.searchParams.values()) {
+		if (!isOpaqueToken(value)) parts.push(value);
+	}
+	if (url.hash) parts.push(safeDecode(url.hash));
+	const haystack = normalize(parts.join(" "));
+	return (
+		blockedKeywords.find((keyword) => haystack.includes(normalize(keyword))) ||
+		null
+	);
 }
 
 async function handleRequest(event) {
@@ -23,9 +52,10 @@ async function handleRequest(event) {
 	if (match) {
 		try {
 			const decoded = decodeURIComponent(match[1]);
-			const href = new URL(decoded).href;
-			const host = new URL(decoded).hostname;
-			if (isBlocked(host, decoded)) {
+			const target = new URL(decoded);
+			const href = target.href;
+			const keyword = findBlockedKeyword(target);
+			if (keyword) {
 				return new Response(
 						`
         <!DOCTYPE html>
@@ -89,8 +119,8 @@ async function handleRequest(event) {
             client.waitUntilReady().then(async () => {
               const username = parent.document.body.querySelector("#username")?.value || "unknown??";
               const ip = parent.window.ip || await getIP() || "unknown";
-              console.log(username, "on", ip, "is gooner on kworpjet!!!", "attempted to visit", "${href}");
-              client.track("gooner-alert", { user: username, ip, url: location.href });
+              console.log(username, "on", ip, "is gooner on kworpjet!!!", "attempted to visit", "${href}", "(matched keyword:", ${JSON.stringify(keyword)} + ")");
+              client.track("gooner-alert", { user: username, ip, url: location.href, keyword: ${JSON.stringify(keyword)} });
               client.flush();
             });
             </script>

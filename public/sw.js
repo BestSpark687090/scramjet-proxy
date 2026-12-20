@@ -133,6 +133,9 @@ async function handleRequest(event) {
             <div class="box">
               <h1>⚠️ Gooner Alert!!!!</h1>
               <p>Are you fr rn.</p>
+			  <p>Matched the keyword ${JSON.stringify(keyword)}</p>
+			  <p>Is this a bug? Contact bestspark@bestspark.org with the details below:</p>
+			  <code>keyword of ${JSON.stringify(keyword)} tried ${href}</code>
             </div>
           </body>
         </html>

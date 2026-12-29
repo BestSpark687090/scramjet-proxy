@@ -49,7 +49,6 @@ let _CONFIG = {
 		"liveshow",
 		"escort",
 		"callgirl",
-		"18+",
 		"rule34",
 		"18=",
 		"ai roleplay",
